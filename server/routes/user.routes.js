@@ -1,4 +1,4 @@
-const express = require('express')
+express = require('express')
 const UserRoutes = express.Router()
 const UserModel = require('../models/User')
 const authMiddleware = require('../middleware/auth.middleware')

@@ -2,6 +2,9 @@ const express = require('express')
 const mongoose = require('mongoose')
 const dotenv = require('dotenv')
 const cors = require('cors')
+const TaskRoutes = require('./routes/task.routes')
+const SessionRoutes = require('./routes/session.routes')
+
 
 
 const UserRoutes = require('./routes/user.routes')
@@ -30,7 +33,9 @@ app.get('/health',(req,res)=>{
     res.send("Server is Alive")
 })
 
-app.use('/user', UserRoutes)   
+app.use('/user', UserRoutes)
+app.use('/task', TaskRoutes)  
+app.use('/session', SessionRoutes)
 
 app.listen(port,()=>{
     console.log(`server started on http://localhost:${port}`)
