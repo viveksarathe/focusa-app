@@ -2,6 +2,7 @@ const UserModel = require('../models/User')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 
+// app.use(express.json())
 
 // Controller to register_user
 const register_user = async (req,res) =>{
@@ -22,6 +23,7 @@ const register_user = async (req,res) =>{
         await user.save()
         res.status(201).send({message : 'User registered successfully'})
     } catch(err){
+        console.log(err)
         res.status(500).send({message : 'Internal server error'})
     }
 }
