@@ -1,3 +1,4 @@
+const mongoose = require('mongoose')
 const TaskModel = require('../models/Task')
 
 
@@ -26,7 +27,7 @@ const CreateTask = async(req,res) => {
 }
 
 const allTasks = async (req,res) =>{
-    
+
     try{
         const tasks = await TaskModel.find({userId: req.userId})
         res.status(200).send({message: 'OK',tasks})
@@ -35,4 +36,56 @@ const allTasks = async (req,res) =>{
     }
 }
 
-module.exports = {CreateTask,allTasks}
+const editTask = async (req,res) => {
+    try{
+        if(!mongoose.Types.ObjectId.isValid(req.params.id)){
+            return res.status(400).send({message: 'Invalid task id'})
+        }
+
+        const { title, description, subject } = req.body
+
+        const task = await TaskModel.findOne({
+            _id: req.params.id,
+            userId: req.userId
+        })
+
+        if(!task){
+            return res.status(404).send({message: 'Task not found'})
+        }
+
+        if(title !== undefined) task.title = title
+        if(description !== undefined) task.description = description
+        if(subject !== undefined) task.subject = subject
+
+        await task.save()
+
+        res.status(200).send({message: 'Task updated successfully', task})
+    } catch(err){
+        console.log(err)
+        res.status(500).send({message: "Internal server error"})
+    }
+}
+
+const deleteTask = async (req,res) => {
+    try{
+        if(!mongoose.Types.ObjectId.isValid(req.params.id)){
+            return res.status(400).send({message: 'Invalid task id'})
+        }
+
+        const task = await TaskModel.findOneAndDelete({
+            _id: req.params.id,
+            userId: req.userId
+        })
+
+        if(!task){
+            return res.status(404).send({message: 'Task not found'})
+        }
+
+        res.status(200).send({message: 'Task deleted successfully'})
+    } catch(err){
+        console.log(err)
+        res.status(500).send({message: "Internal server error"})
+    }
+}
+
+module.exports = {CreateTask,allTasks,editTask,deleteTask}
