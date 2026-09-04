@@ -28,6 +28,21 @@ const TaskSchema = new mongoose.Schema({
     totalTime: {
         type: Number,
         default: 0
+    },
+
+    priority: {
+        type: String,
+        enum: ['HIGH', 'MEDIUM', 'LOW'],
+        default: 'MEDIUM'
+    },
+
+    completed: {
+        type: Boolean,
+        default: false
+    },
+
+    completedAt: {
+        type: Date
     }
 
 })

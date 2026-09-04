@@ -1,0 +1,51 @@
+@import "../styles/tokens.css";
+
+.placeholder-page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text-primary);
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 40px 40px 64px;
+}
+
+.placeholder-page * {
+    box-sizing: border-box;
+}
+
+.placeholder-page h1 {
+    margin: 0 0 8px;
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.placeholder-subtitle {
+    margin: 0 0 36px;
+    color: var(--text-secondary);
+    font-size: 15px;
+}
+
+.placeholder-empty {
+    background: var(--surface);
+    border: 1px dashed var(--border-strong, #CBD3CE);
+    border-radius: var(--radius-lg);
+
+    text-align: center;
+    padding: 64px 20px;
+}
+
+.placeholder-empty h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.placeholder-empty p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+}

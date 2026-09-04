@@ -1,0 +1,24 @@
+:root {
+    --primary: #105334;
+    --primary-hover: #0C432A;
+    --primary-light: #EAF5EF;
+    --primary-subtle: #F3F8F5;
+    --success: #1F9D49;
+
+    --background: #FCFCFC;
+    --surface: #FFFFFF;
+    --surface-muted: #F7F8F7;
+
+    --border: #E3E7E4;
+    --border-strong: #CBD3CE;
+
+    --text-primary: #171918;
+    --text-secondary: #505752;
+    --text-muted: #7A817C;
+    --text-disabled: #A6ACA8;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+}

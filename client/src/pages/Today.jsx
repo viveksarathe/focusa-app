@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
-import "./Dashboard.css"
+import "./Today.css"
 
-const Dashboard = () => {
+const Today = () => {
 
     const [tasks, setTasks] = useState([])
 
@@ -212,26 +212,9 @@ const Dashboard = () => {
 
     return (
 
-        <div className="dashboard">
+        <div className="today-page">
 
-            <header className="navbar">
-
-                <div className="logo">
-                    Focusa
-                </div>
-
-                <div className="profile">
-
-                    <div className="avatar">
-                        V
-                    </div>
-
-                </div>
-
-            </header>
-
-
-            <main className="dashboard-content">
+            <main className="today-content">
 
 
                 {/* HERO */}
@@ -526,4 +509,4 @@ const Dashboard = () => {
     )
 }
 
-export default Dashboard
+export default Today

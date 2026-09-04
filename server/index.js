@@ -27,7 +27,7 @@ mongoose
 })
 
 app.use(cors({
-    origin: 'http://localhost:5173'
+    origin: /^http:\/\/localhost:\d+$/
 }))
 app.get('/health',(req,res)=>{
     res.send("Server is Alive")

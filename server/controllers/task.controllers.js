@@ -4,8 +4,8 @@ const TaskModel = require('../models/Task')
 
 const CreateTask = async(req,res) => {
     try{
-        const { title, description, subject } = req.body
-        
+        const { title, description, subject, priority } = req.body
+
         if(!title || !subject){
             return res.status(400).send({message : 'All fields are required'})
         }
@@ -14,6 +14,7 @@ const CreateTask = async(req,res) => {
             title: title,
             description: description,
             subject: subject,
+            priority: priority || 'MEDIUM',
             userId: req.userId
         })
 
@@ -42,7 +43,7 @@ const editTask = async (req,res) => {
             return res.status(400).send({message: 'Invalid task id'})
         }
 
-        const { title, description, subject } = req.body
+        const { title, description, subject, priority, completed } = req.body
 
         const task = await TaskModel.findOne({
             _id: req.params.id,
@@ -56,6 +57,12 @@ const editTask = async (req,res) => {
         if(title !== undefined) task.title = title
         if(description !== undefined) task.description = description
         if(subject !== undefined) task.subject = subject
+        if(priority !== undefined) task.priority = priority
+
+        if(completed !== undefined){
+            task.completed = completed
+            task.completedAt = completed ? new Date() : undefined
+        }
 
         await task.save()
 

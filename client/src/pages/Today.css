@@ -2,47 +2,14 @@
     box-sizing: border-box;
 }
 
-.dashboard {
+.today-page {
     min-height: 100vh;
     background: #f7f7f8;
     color: #18181b;
     font-family: Inter, system-ui, sans-serif;
 }
 
-.navbar {
-    height: 70px;
-    background: white;
-    border-bottom: 1px solid #e5e5e7;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    padding: 0 7%;
-}
-
-.logo {
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: -1px;
-}
-
-.avatar {
-    width: 38px;
-    height: 38px;
-
-    border-radius: 50%;
-    background: #18181b;
-    color: white;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    font-weight: 600;
-}
-
-.dashboard-content {
+.today-content {
     width: min(1100px, 90%);
     margin: auto;
     padding: 60px 0;
@@ -248,7 +215,7 @@
         font-size: 38px;
     }
 
-    .dashboard-content {
+    .today-content {
         padding: 40px 0;
     }
 }
