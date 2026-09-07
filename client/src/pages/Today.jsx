@@ -1,15 +1,46 @@
 import { useState, useEffect } from "react"
+import { Link } from "react-router-dom"
 import "./Today.css"
+
+const formatGroupTime = (totalSeconds = 0) => {
+    const h = Math.floor(totalSeconds / 3600)
+    const m = Math.floor((totalSeconds % 3600) / 60)
+    const s = Math.floor(totalSeconds % 60)
+    if (h > 0) {
+        return [h, m, s].map((v) => String(v).padStart(2, "0")).join(":")
+    }
+    return [m, s].map((v) => String(v).padStart(2, "0")).join(":")
+}
+
+const formatHoursMinutes = (totalSeconds = 0) => {
+    const h = Math.floor(totalSeconds / 3600)
+    const m = Math.floor((totalSeconds % 3600) / 60)
+    return `${h}h ${String(m).padStart(2, "0")}m`
+}
+
+const isSameDay = (a, b) =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
 
 const Today = () => {
 
     const [tasks, setTasks] = useState([])
 
+    const [summary, setSummary] = useState(null)
+
+    const [groups, setGroups] = useState([])
+    const [featuredGroup, setFeaturedGroup] = useState(null)
+    const [featuredMembers, setFeaturedMembers] = useState([])
+    const [groupsLoading, setGroupsLoading] = useState(true)
+
     const [runningTaskId, setRunningTaskId] = useState(null)
 
-    const [seconds, setSeconds] = useState(0)
+    const [runningSessionId, setRunningSessionId] = useState(null)
 
-    const [startedAt, setStartedAt] = useState(null)
+    const [sessionStatus, setSessionStatus] = useState("active")
+
+    const [seconds, setSeconds] = useState(0)
 
     const [showAddTask, setShowAddTask] = useState(false)
 
@@ -42,6 +73,50 @@ const Today = () => {
 
 
     // --------------------------------------------------
+    // RESTORE ACTIVE SESSION (survives page refresh / switching pages)
+    // --------------------------------------------------
+
+    const getActiveSession = async () => {
+
+        const token = localStorage.getItem("token")
+
+        const response = await fetch(
+            "http://localhost:3001/session/active",
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        )
+
+        const data = await response.json()
+
+        return data.session
+    }
+
+
+    // --------------------------------------------------
+    // TODAY'S SUMMARY (real totals — sessions, tasks done, streak)
+    // --------------------------------------------------
+
+    const getSummary = async () => {
+
+        const token = localStorage.getItem("token")
+
+        const response = await fetch(
+            "http://localhost:3001/analysis/summary?range=week",
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        )
+
+        return response.json()
+    }
+
+
+    // --------------------------------------------------
     // LOAD TASKS
     // --------------------------------------------------
 
@@ -53,9 +128,68 @@ const Today = () => {
 
             setTasks(data.tasks)
 
+            const activeSession = await getActiveSession()
+
+            if (activeSession) {
+                setRunningTaskId(activeSession.task._id)
+                setRunningSessionId(activeSession._id)
+                setSessionStatus(activeSession.status)
+                setSeconds(activeSession.elapsedSeconds)
+            }
+
+            const summaryData = await getSummary()
+            setSummary(summaryData)
+
         }
 
         fetchTasks()
+
+    }, [])
+
+
+    // --------------------------------------------------
+    // LOAD GROUPS WIDGET (reuses existing Groups API — no new group logic here)
+    // --------------------------------------------------
+
+    useEffect(() => {
+
+        const fetchGroups = async () => {
+
+            const token = localStorage.getItem("token")
+
+            const response = await fetch("http://localhost:3001/group", {
+                headers: { Authorization: `Bearer ${token}` }
+            })
+
+            const data = await response.json()
+            const myGroups = data.groups || []
+
+            setGroups(myGroups)
+
+            if (myGroups.length === 0) {
+                setGroupsLoading(false)
+                return
+            }
+
+            const featured = [...myGroups].sort((a, b) => (b.studyingNow || 0) - (a.studyingNow || 0))[0]
+            setFeaturedGroup(featured)
+
+            const membersResponse = await fetch(`http://localhost:3001/group/${featured._id}/members`, {
+                headers: { Authorization: `Bearer ${token}` }
+            })
+
+            const membersData = await membersResponse.json()
+
+            const topStudying = (membersData.members || [])
+                .filter((m) => m.focus?.status === "active")
+                .sort((a, b) => (b.focus.elapsedSeconds || 0) - (a.focus.elapsedSeconds || 0))
+                .slice(0, 3)
+
+            setFeaturedMembers(topStudying)
+            setGroupsLoading(false)
+        }
+
+        fetchGroups()
 
     }, [])
 
@@ -66,7 +200,7 @@ const Today = () => {
 
     useEffect(() => {
 
-        if (!runningTaskId) {
+        if (!runningTaskId || sessionStatus !== "active") {
             return
         }
 
@@ -80,20 +214,66 @@ const Today = () => {
             clearInterval(id)
         }
 
-    }, [runningTaskId])
+    }, [runningTaskId, sessionStatus])
 
 
     // --------------------------------------------------
     // START TIMER
     // --------------------------------------------------
 
-    const startTimer = (taskId) => {
+    const startTimer = async (taskId) => {
+
+        const token = localStorage.getItem("token")
+
+        const response = await fetch(
+            "http://localhost:3001/session/start",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+
+                body: JSON.stringify({ taskId })
+            }
+        )
+
+        const data = await response.json()
 
         setRunningTaskId(taskId)
 
+        setRunningSessionId(data.session?._id ?? null)
+
+        setSessionStatus("active")
+
         setSeconds(0)
 
-        setStartedAt(new Date())
+    }
+
+
+    // --------------------------------------------------
+    // PAUSE / RESUME TIMER
+    // --------------------------------------------------
+
+    const togglePause = async () => {
+
+        const token = localStorage.getItem("token")
+
+        const nextStatus = sessionStatus === "active" ? "paused" : "active"
+
+        await fetch(
+            `http://localhost:3001/session/${runningSessionId}/${nextStatus === "paused" ? "pause" : "resume"}`,
+            {
+                method: "POST",
+
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        )
+
+        setSessionStatus(nextStatus)
 
     }
 
@@ -104,28 +284,16 @@ const Today = () => {
 
     const stopTimer = async () => {
 
-        const endedAt = new Date()
-
-        const duration = seconds
-
         const token = localStorage.getItem("token")
 
         const response = await fetch(
-            "http://localhost:3001/session/create",
+            `http://localhost:3001/session/${runningSessionId}/stop`,
             {
                 method: "POST",
 
                 headers: {
-                    "Content-Type": "application/json",
                     Authorization: `Bearer ${token}`
-                },
-
-                body: JSON.stringify({
-                    taskId: runningTaskId,
-                    startedAt,
-                    endedAt,
-                    duration
-                })
+                }
             }
         )
 
@@ -137,15 +305,21 @@ const Today = () => {
 
         setRunningTaskId(null)
 
-        setSeconds(0)
+        setRunningSessionId(null)
 
-        setStartedAt(null)
+        setSeconds(0)
 
         // Refresh tasks so updated totalTime appears
 
         const updatedTasks = await getTasks()
 
         setTasks(updatedTasks.tasks)
+
+        // Refresh today's summary so the hero stat reflects the just-finished session
+
+        const summaryData = await getSummary()
+
+        setSummary(summaryData)
     }
 
 
@@ -172,7 +346,7 @@ const Today = () => {
                 body: JSON.stringify({
                     title,
                     description,
-                    subject
+                    subjectName: subject
                 })
             }
         )
@@ -204,6 +378,13 @@ const Today = () => {
     const minutes = Math.floor(seconds / 60)
 
     const remainingSeconds = seconds % 60
+
+    const isFocusRunning = runningTaskId !== null && sessionStatus === "active"
+
+    const completedToday = tasks.filter((t) => {
+        if (!t.completed || !t.completedAt) return false
+        return isSameDay(new Date(t.completedAt), new Date())
+    })
 
 
     // --------------------------------------------------
@@ -245,12 +426,109 @@ const Today = () => {
                         </span>
 
                         <strong>
-                            0h 00m
+                            {isFocusRunning
+                                ? formatHoursMinutes((summary?.totals.today || 0) + seconds)
+                                : formatHoursMinutes(summary?.totals.today || 0)}
                         </strong>
 
                     </div>
 
                 </section>
+
+
+
+                {/* TODAY'S SUMMARY */}
+
+                {summary && (
+
+                    <section className="summary-strip">
+
+                        <div className="summary-strip-item">
+                            <strong>{summary.sessionsToday}</strong>
+                            <span>Sessions</span>
+                        </div>
+
+                        <div className="summary-strip-item">
+                            <strong>{completedToday.length}</strong>
+                            <span>Tasks Done</span>
+                        </div>
+
+                        <div className="summary-strip-item">
+                            <strong>{summary.streak}</strong>
+                            <span>Day Streak</span>
+                        </div>
+
+                    </section>
+
+                )}
+
+
+
+                {/* GROUPS WIDGET */}
+
+                {!groupsLoading && groups.length > 0 && (
+
+                    <section className="groups-widget">
+
+                        <div className="section-header">
+
+                            <div>
+                                <h2>Groups</h2>
+                                <p>{featuredGroup?.name}</p>
+                            </div>
+
+                            <Link to="/groups" className="view-all-groups-link">
+                                View All Groups
+                            </Link>
+
+                        </div>
+
+                        <div className="groups-widget-status">
+                            {featuredGroup?.studyingNow > 0 ? (
+                                <>
+                                    <span className="live-dot" /> {featuredGroup.studyingNow} studying now
+                                </>
+                            ) : (
+                                "No one studying right now"
+                            )}
+                        </div>
+
+                        {featuredMembers.length > 0 && (
+                            <div className="groups-widget-list">
+                                {featuredMembers.map((member, index) => (
+                                    <div className="groups-widget-row" key={member.userId}>
+                                        <span className="groups-widget-rank">{index + 1}</span>
+                                        <span className="groups-widget-name">{member.username}</span>
+                                        <span className="groups-widget-time">
+                                            {formatGroupTime(member.focus.elapsedSeconds)}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                    </section>
+
+                )}
+
+                {!groupsLoading && groups.length === 0 && (
+
+                    <section className="groups-widget">
+
+                        <div className="section-header">
+                            <div>
+                                <h2>Groups</h2>
+                                <p>Study together, stay consistent.</p>
+                            </div>
+
+                            <Link to="/groups" className="view-all-groups-link">
+                                Join or Create
+                            </Link>
+                        </div>
+
+                    </section>
+
+                )}
 
 
 
@@ -361,7 +639,9 @@ const Today = () => {
                                         <span className="time-label">
 
                                             {isRunning
-                                                ? "Currently focusing"
+                                                ? (sessionStatus === "paused"
+                                                    ? "Paused"
+                                                    : "Currently focusing")
                                                 : "Focus time"}
 
                                         </span>
@@ -380,12 +660,23 @@ const Today = () => {
 
                                         ) : (
 
-                                            <button
-                                                className="start-button"
-                                                onClick={stopTimer}
-                                            >
-                                                Stop
-                                            </button>
+                                            <div className="task-actions">
+
+                                                <button
+                                                    className="pause-button"
+                                                    onClick={togglePause}
+                                                >
+                                                    {sessionStatus === "paused" ? "Resume" : "Pause"}
+                                                </button>
+
+                                                <button
+                                                    className="start-button"
+                                                    onClick={stopTimer}
+                                                >
+                                                    Stop
+                                                </button>
+
+                                            </div>
 
                                         )}
 

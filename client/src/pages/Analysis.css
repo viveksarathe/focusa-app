@@ -1,0 +1,371 @@
+@import "../styles/tokens.css";
+@import "../styles/components.css";
+
+.analysis-page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text-primary);
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 40px 64px;
+}
+
+.analysis-page * {
+    box-sizing: border-box;
+}
+
+.analysis-header {
+    margin-bottom: 32px;
+}
+
+.analysis-header h1 {
+    margin: 0 0 8px;
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.analysis-subtitle {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 15px;
+}
+
+.analysis-loading {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.error-card h3 {
+    color: #B3261E;
+}
+
+.error-card button {
+    margin-top: 12px;
+}
+
+/* ---------- Stat tiles ---------- */
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.stat-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+}
+
+.stat-tile-streak .stat-value {
+    color: var(--primary);
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-unit {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+/* ---------- Sections ---------- */
+
+.analysis-section {
+    margin-bottom: 32px;
+}
+
+.section-label {
+    margin: 0 0 16px;
+
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.section-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.section-label-row .section-label {
+    margin-bottom: 0;
+}
+
+.range-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.range-toggle button {
+    border: none;
+    background: var(--surface);
+    color: var(--text-secondary);
+
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+}
+
+.range-toggle button + button {
+    border-left: 1px solid var(--border);
+}
+
+.range-toggle-active {
+    background: var(--primary) !important;
+    color: #fff !important;
+}
+
+.chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+}
+
+.analysis-tooltip {
+    background: var(--text-primary);
+    color: #fff;
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 12px;
+}
+
+.analysis-tooltip-date {
+    opacity: 0.75;
+    margin-bottom: 2px;
+}
+
+.analysis-tooltip-value {
+    font-weight: 700;
+}
+
+/* ---------- Subject distribution ---------- */
+
+.subject-distribution {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.subject-row-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.subject-row-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.subject-row-value {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.subject-bar-track {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--surface-muted);
+    overflow: hidden;
+}
+
+.subject-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--primary);
+}
+
+/* ---------- Tasks summary ---------- */
+
+.tasks-summary {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+}
+
+.tasks-summary-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tasks-summary-item strong {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.tasks-summary-item span {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* ---------- Productivity insights ---------- */
+
+.insight-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.insight-card {
+    background: var(--primary-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+}
+
+.insight-card p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-primary);
+}
+
+.insight-card strong {
+    color: var(--primary);
+}
+
+/* ---------- Activity heatmap ---------- */
+
+.heatmap-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.heatmap-scroll {
+    overflow-x: auto;
+}
+
+.heatmap-months {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 12px;
+    margin-bottom: 4px;
+    margin-left: 24px;
+}
+
+.heatmap-month-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.heatmap-body {
+    display: flex;
+    gap: 4px;
+}
+
+.heatmap-day-labels {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 20px;
+    flex-shrink: 0;
+}
+
+.heatmap-day-labels span {
+    height: 11px;
+    font-size: 10px;
+    color: var(--text-muted);
+    line-height: 11px;
+}
+
+.heatmap-grid {
+    display: flex;
+    gap: 3px;
+}
+
+.heatmap-column {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.heatmap-cell {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+}
+
+.heatmap-cell-empty {
+    background: transparent;
+}
+
+.heatmap-level-0 { background: var(--heatmap-0); }
+.heatmap-level-1 { background: var(--heatmap-1); }
+.heatmap-level-2 { background: var(--heatmap-2); }
+.heatmap-level-3 { background: var(--heatmap-3); }
+.heatmap-level-4 { background: var(--heatmap-4); }
+
+.heatmap-legend {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.heatmap-legend .heatmap-cell {
+    margin: 0 1px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+    .stat-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .insight-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .analysis-page {
+        padding: 24px 20px 48px;
+    }
+
+    .analysis-header h1 {
+        font-size: 32px;
+    }
+
+    .stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

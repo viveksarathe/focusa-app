@@ -5,6 +5,7 @@ import Register from "./pages/Register"
 import Today from "./pages/Today"
 import Tasks from "./pages/Tasks"
 import Groups from "./pages/Groups"
+import GroupDetails from "./pages/GroupDetails"
 import Analysis from "./pages/Analysis"
 import Settings from "./pages/Settings"
 import Profile from "./pages/Profile"
@@ -31,6 +32,7 @@ const App = () => {
                 <Route path="/today" element={<Today />} />
                 <Route path="/tasks" element={<Tasks />} />
                 <Route path="/groups" element={<Groups />} />
+                <Route path="/groups/:id" element={<GroupDetails />} />
                 <Route path="/analysis" element={<Analysis />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/profile" element={<Profile />} />

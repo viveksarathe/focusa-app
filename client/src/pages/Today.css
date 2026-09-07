@@ -20,7 +20,43 @@
     justify-content: space-between;
     align-items: center;
 
-    margin-bottom: 55px;
+    margin-bottom: 24px;
+}
+
+.summary-strip {
+    display: flex;
+
+    background: white;
+    border: 1px solid #e5e5e7;
+    border-radius: 16px;
+
+    padding: 20px 0;
+    margin-bottom: 45px;
+}
+
+.summary-strip-item {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+
+    border-right: 1px solid #e5e5e7;
+}
+
+.summary-strip-item:last-child {
+    border-right: none;
+}
+
+.summary-strip-item strong {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.summary-strip-item span {
+    font-size: 12px;
+    color: #71717a;
 }
 
 .greeting {
@@ -90,6 +126,81 @@
 
     font-weight: 600;
     cursor: pointer;
+}
+
+.groups-widget {
+    background: white;
+    border: 1px solid #e5e5e7;
+    border-radius: 16px;
+
+    padding: 24px;
+    margin-bottom: 45px;
+}
+
+.groups-widget .section-header {
+    margin-bottom: 12px;
+}
+
+.view-all-groups-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: #105334;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.view-all-groups-link:hover {
+    text-decoration: underline;
+}
+
+.groups-widget-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    font-size: 13px;
+    font-weight: 600;
+    color: #105334;
+    margin-bottom: 16px;
+}
+
+.live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #105334;
+}
+
+.groups-widget-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.groups-widget-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    font-size: 14px;
+}
+
+.groups-widget-rank {
+    width: 18px;
+    color: #a1a1aa;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.groups-widget-name {
+    flex: 1;
+    font-weight: 500;
+}
+
+.groups-widget-time {
+    color: #71717a;
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
 }
 
 .task-grid {
@@ -180,6 +291,29 @@
 .start-button:hover,
 .add-task:hover {
     opacity: 0.85;
+}
+
+.task-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pause-button {
+    border: 1px solid #d4d4d8;
+    border-radius: 9px;
+
+    padding: 9px 16px;
+
+    background: white;
+    color: #18181b;
+
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pause-button:hover {
+    background: #f4f4f5;
 }
 
 .empty-state {

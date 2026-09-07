@@ -33,9 +33,9 @@ const register_user = async (req,res) =>{
 const allUsers = async (req,res) =>{
 
     try{
-        const users = await UserModel.find({})
-        res.status(201).send(users)
-        
+        const users = await UserModel.find({}).select('-password')
+        res.status(200).send(users)
+
     } catch(err){
         res.status(500).send({message : 'Internam server error'})
     }

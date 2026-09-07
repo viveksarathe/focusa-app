@@ -1,26 +1,7 @@
+@import "../styles/tokens.css";
+@import "../styles/components.css";
+
 .tasks-page {
-    --primary: #105334;
-    --primary-hover: #0C432A;
-    --primary-light: #EAF5EF;
-    --primary-subtle: #F3F8F5;
-    --success: #1F9D49;
-
-    --background: #FCFCFC;
-    --surface: #FFFFFF;
-    --surface-muted: #F7F8F7;
-
-    --border: #E3E7E4;
-    --border-strong: #CBD3CE;
-
-    --text-primary: #171918;
-    --text-secondary: #505752;
-    --text-muted: #7A817C;
-    --text-disabled: #A6ACA8;
-
-    --radius-sm: 6px;
-    --radius-md: 10px;
-    --radius-lg: 14px;
-
     box-sizing: border-box;
     min-height: 100vh;
     background: var(--background);
@@ -56,65 +37,6 @@
     margin: 8px 0 0;
     color: var(--text-secondary);
     font-size: 15px;
-}
-
-/* ---------- Buttons ---------- */
-
-.btn-primary,
-.btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-
-    border-radius: var(--radius-sm);
-    padding: 10px 18px;
-
-    font-size: 14px;
-    font-weight: 600;
-
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: background 150ms ease, opacity 150ms ease, border-color 150ms ease;
-}
-
-.btn-primary {
-    background: var(--primary);
-    color: #fff;
-}
-
-.btn-primary:hover {
-    background: var(--primary-hover);
-}
-
-.btn-secondary {
-    background: var(--surface);
-    border-color: var(--border-strong);
-    color: var(--text-primary);
-}
-
-.btn-secondary:hover {
-    background: var(--surface-muted);
-}
-
-.icon-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 32px;
-    height: 32px;
-
-    border: none;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text-secondary);
-
-    cursor: pointer;
-    transition: background 150ms ease;
-}
-
-.icon-button:hover {
-    background: var(--surface-muted);
 }
 
 /* ---------- Sections ---------- */
@@ -221,29 +143,103 @@
     flex-shrink: 0;
 }
 
-/* ---------- Badges ---------- */
+/* ---------- Focus Hero (running session) ---------- */
 
-.badge {
+.focus-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+
+    background: var(--primary-light);
+    border: 2px solid var(--primary);
+    border-radius: var(--radius-lg);
+    padding: 40px 32px;
+}
+
+.focus-hero-tag {
     display: inline-flex;
     align-items: center;
+    gap: 8px;
 
-    padding: 3px 9px;
-    border-radius: var(--radius-sm);
-
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.06em;
+    color: var(--primary);
+    margin-bottom: 16px;
 }
 
-.badge-neutral {
-    background: var(--surface-muted);
-    border: 1px solid var(--border);
-    color: var(--text-secondary);
+.focus-hero-badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
 }
+
+.focus-hero-title {
+    margin: 0 0 28px;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    max-width: 560px;
+}
+
+.focus-hero-timer {
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: -2px;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary);
+    margin-bottom: 28px;
+}
+
+.focus-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* ---------- Priority badges (task-specific) ---------- */
 
 .badge-priority-high {
-    background: #FCEBEC;
-    color: #B3261E;
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+/* ---------- Focus Queue empty state ---------- */
+
+.empty-card-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 48px 24px;
+}
+
+.empty-card-icon-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+
+    margin-bottom: 16px;
+}
+
+.empty-card-icon h3 {
+    margin: 0 0 6px;
+}
+
+.empty-card-icon p {
+    margin: 0;
+    color: var(--text-secondary);
+    max-width: 280px;
 }
 
 .badge-priority-medium {
@@ -282,6 +278,12 @@
 
     padding: 16px 20px;
     border-bottom: 1px solid var(--border);
+
+    transition: background 150ms ease;
+}
+
+.task-row:hover {
+    background: var(--surface-muted);
 }
 
 .task-row:last-child {
@@ -371,197 +373,46 @@
     font-variant-numeric: tabular-nums;
 }
 
+.task-row-hover-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+
+    opacity: 0;
+    transition: opacity 150ms ease;
+}
+
+.task-row:hover .task-row-hover-actions,
+.task-row:focus-within .task-row-hover-actions {
+    opacity: 1;
+}
+
+.task-row-start-button {
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--primary);
+
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+}
+
+.task-row-start-button:hover {
+    background: var(--primary);
+    color: #fff;
+}
+
 .task-row-menu {
     position: relative;
     flex-shrink: 0;
 }
 
-.dropdown-menu {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 4px);
-    z-index: 20;
-
-    min-width: 150px;
-
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    box-shadow: 0 4px 14px rgba(16, 24, 20, 0.08);
-
-    display: flex;
-    flex-direction: column;
-    padding: 6px;
-}
-
-.dropdown-menu button {
-    text-align: left;
-    background: none;
-    border: none;
-
-    padding: 8px 10px;
-    border-radius: var(--radius-sm);
-
-    font-size: 13px;
-    color: var(--text-primary);
-    cursor: pointer;
-}
-
-.dropdown-menu button:hover {
-    background: var(--surface-muted);
-}
-
-.dropdown-menu button.danger {
-    color: #B3261E;
-}
-
 .task-row-completed {
     background: var(--surface);
-}
-
-/* ---------- Empty state ---------- */
-
-.empty-card {
-    background: var(--surface);
-    border: 1px dashed var(--border-strong);
-    border-radius: var(--radius-lg);
-
-    text-align: center;
-    padding: 48px 20px;
-}
-
-.empty-card h3 {
-    margin: 0 0 6px;
-    font-size: 16px;
-    font-weight: 600;
-}
-
-.empty-card p {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 14px;
-}
-
-/* ---------- Modal ---------- */
-
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-
-    background: rgba(16, 24, 20, 0.45);
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    z-index: 100;
-    padding: 20px;
-}
-
-.modal {
-    width: min(520px, 100%);
-
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-
-    box-shadow: 0 20px 60px rgba(16, 24, 20, 0.18);
-}
-
-.modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    padding: 20px 24px;
-    border-bottom: 1px solid var(--border);
-}
-
-.modal-header h2 {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 700;
-}
-
-.modal-body {
-    padding: 24px;
-
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.field {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.field label {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-.field .optional {
-    font-weight: 400;
-    color: var(--text-muted);
-}
-
-.field-row {
-    display: flex;
-    gap: 16px;
-}
-
-.field input,
-.field select,
-.field textarea {
-    width: 100%;
-
-    background: var(--surface);
-    border: 1px solid #D7DED9;
-    border-radius: var(--radius-sm);
-
-    padding: 12px;
-    height: 44px;
-
-    font: inherit;
-    font-size: 14px;
-    color: var(--text-primary);
-}
-
-.field select {
-    cursor: pointer;
-}
-
-.field textarea {
-    height: auto;
-    min-height: 100px;
-    resize: vertical;
-}
-
-.field input::placeholder,
-.field textarea::placeholder {
-    color: var(--text-disabled);
-}
-
-.field input:focus,
-.field select:focus,
-.field textarea:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(16, 83, 52, 0.12);
-}
-
-.modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-
-    padding: 16px 24px;
-    border-top: 1px solid var(--border);
-    background: var(--surface-muted);
 }
 
 /* ---------- Responsive ---------- */
@@ -594,8 +445,29 @@
         justify-content: center;
     }
 
-    .field-row {
-        flex-direction: column;
+    .focus-hero {
+        padding: 28px 20px;
+    }
+
+    .focus-hero-title {
+        font-size: 22px;
+    }
+
+    .focus-hero-timer {
+        font-size: 44px;
+    }
+
+    .focus-hero-actions {
+        width: 100%;
+    }
+
+    .focus-hero-actions button {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .task-row-hover-actions {
+        opacity: 1;
     }
 
     .task-row {

@@ -79,16 +79,24 @@ const IconX = () => (
     </svg>
 )
 
+const IconInbox = () => (
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 12h4l2 3h6l2-3h4" />
+        <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z" />
+    </svg>
+)
+
 // -- Component ----------------------------------------------------
 
 const Tasks = () => {
 
     const [tasks, setTasks] = useState([])
     const [loading, setLoading] = useState(true)
+    const [subjects, setSubjects] = useState([])
 
     const [runningTaskId, setRunningTaskId] = useState(null)
+    const [runningSessionId, setRunningSessionId] = useState(null)
     const [seconds, setSeconds] = useState(0)
-    const [startedAt, setStartedAt] = useState(null)
     const [isPaused, setIsPaused] = useState(false)
 
     const [sortDesc, setSortDesc] = useState(true)
@@ -122,10 +130,36 @@ const Tasks = () => {
         setTasks(data)
     }
 
+    const refreshSubjects = async () => {
+        const response = await fetch(`${API_BASE}/subject`, {
+            headers: authHeaders()
+        })
+        const data = await response.json()
+        setSubjects(data.subjects || [])
+    }
+
+    const getActiveSession = async () => {
+        const response = await fetch(`${API_BASE}/session/active`, {
+            headers: authHeaders()
+        })
+        const data = await response.json()
+        return data.session
+    }
+
     useEffect(() => {
         const load = async () => {
             setLoading(true)
             await refreshTasks()
+            await refreshSubjects()
+
+            const activeSession = await getActiveSession()
+            if (activeSession) {
+                setRunningTaskId(activeSession.task._id)
+                setRunningSessionId(activeSession._id)
+                setIsPaused(activeSession.status === "paused")
+                setSeconds(activeSession.elapsedSeconds)
+            }
+
             setLoading(false)
         }
         load()
@@ -153,30 +187,43 @@ const Tasks = () => {
         return () => clearInterval(id)
     }, [runningTaskId, isPaused])
 
-    const startTimer = (taskId) => {
+    const startTimer = async (taskId) => {
+        const response = await fetch(`${API_BASE}/session/start`, {
+            method: "POST",
+            headers: authHeaders(true),
+            body: JSON.stringify({ taskId })
+        })
+        const data = await response.json()
+
         setRunningTaskId(taskId)
+        setRunningSessionId(data.session?._id ?? null)
         setSeconds(0)
-        setStartedAt(new Date())
         setIsPaused(false)
     }
 
-    const togglePause = () => setIsPaused((prev) => !prev)
+    const togglePause = async () => {
+        if (!runningSessionId) return
+
+        const nextPaused = !isPaused
+        await fetch(`${API_BASE}/session/${runningSessionId}/${nextPaused ? "pause" : "resume"}`, {
+            method: "POST",
+            headers: authHeaders()
+        })
+
+        setIsPaused(nextPaused)
+    }
+
+    const stopRunningSession = async () => {
+        if (!runningSessionId) return
+
+        await fetch(`${API_BASE}/session/${runningSessionId}/stop`, {
+            method: "POST",
+            headers: authHeaders()
+        })
+    }
 
     const completeRunningTask = async () => {
-        const duration = seconds
-
-        if (duration > 0) {
-            await fetch(`${API_BASE}/session/create`, {
-                method: "POST",
-                headers: authHeaders(true),
-                body: JSON.stringify({
-                    taskId: runningTaskId,
-                    startedAt,
-                    endedAt: new Date(),
-                    duration
-                })
-            })
-        }
+        await stopRunningSession()
 
         await fetch(`${API_BASE}/task/${runningTaskId}`, {
             method: "PATCH",
@@ -185,8 +232,8 @@ const Tasks = () => {
         })
 
         setRunningTaskId(null)
+        setRunningSessionId(null)
         setSeconds(0)
-        setStartedAt(null)
         setIsPaused(false)
 
         await refreshTasks()
@@ -215,9 +262,10 @@ const Tasks = () => {
         setOpenMenuId(null)
 
         if (taskId === runningTaskId) {
+            await stopRunningSession()
             setRunningTaskId(null)
+            setRunningSessionId(null)
             setSeconds(0)
-            setStartedAt(null)
             setIsPaused(false)
         }
 
@@ -232,11 +280,6 @@ const Tasks = () => {
     // --------------------------------------------------
     // MODAL (ADD / EDIT)
     // --------------------------------------------------
-
-    const existingSubjects = useMemo(() => {
-        const set = new Set(tasks.map((t) => t.subject).filter(Boolean))
-        return Array.from(set)
-    }, [tasks])
 
     const resetForm = () => {
         setTitle("")
@@ -277,7 +320,7 @@ const Tasks = () => {
 
         const payload = {
             title: title.trim(),
-            subject: finalSubject,
+            subjectName: finalSubject,
             priority,
             description: description.trim()
         }
@@ -298,6 +341,7 @@ const Tasks = () => {
 
         closeModal()
         await refreshTasks()
+        await refreshSubjects()
     }
 
     // --------------------------------------------------
@@ -360,53 +404,70 @@ const Tasks = () => {
                 <>
                     {/* FOCUS QUEUE */}
                     <section className="tasks-section">
-                        <h2 className="section-label">Your Focus Queue</h2>
+                        {!isFocusRunning && <h2 className="section-label">Your Focus Queue</h2>}
 
                         {focusTask ? (
-                            <div className={`focus-card ${isFocusRunning ? "focus-card-running" : ""}`}>
-                                <div className="focus-card-main">
-                                    <div className="focus-card-tag">
-                                        <span className={`status-dot ${isFocusRunning ? "status-dot-active" : ""}`} />
-                                        {isFocusRunning ? "NOW FOCUSING" : "NEXT UP"}
+                            isFocusRunning ? (
+                                <div className="focus-hero">
+                                    <div className="focus-hero-tag">
+                                        <span className="status-dot status-dot-active" />
+                                        NOW FOCUSING
                                     </div>
 
-                                    <h3 className="focus-card-title">{focusTask.title}</h3>
-
-                                    <div className="focus-card-meta">
+                                    <div className="focus-hero-badges">
                                         <span className="badge badge-neutral">{focusTask.subject}</span>
                                         <span className={`badge badge-priority-${focusTask.priority?.toLowerCase()}`}>
                                             {focusTask.priority}
                                         </span>
+                                    </div>
 
-                                        {isFocusRunning ? (
-                                            <span className="focus-card-timer">{formatDuration(seconds)}</span>
-                                        ) : (
+                                    <h3 className="focus-hero-title">{focusTask.title}</h3>
+
+                                    <div className="focus-hero-timer">{formatDuration(seconds)}</div>
+
+                                    <div className="focus-hero-actions">
+                                        <button className="btn-secondary" onClick={togglePause}>
+                                            <IconPause /> {isPaused ? "Resume" : "Pause"}
+                                        </button>
+                                        <button className="btn-primary" onClick={completeRunningTask}>
+                                            <IconCheck /> Complete
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="focus-card">
+                                    <div className="focus-card-main">
+                                        <div className="focus-card-tag">
+                                            <span className="status-dot" />
+                                            NEXT UP
+                                        </div>
+
+                                        <h3 className="focus-card-title">{focusTask.title}</h3>
+
+                                        <div className="focus-card-meta">
+                                            <span className="badge badge-neutral">{focusTask.subject}</span>
+                                            <span className={`badge badge-priority-${focusTask.priority?.toLowerCase()}`}>
+                                                {focusTask.priority}
+                                            </span>
+
                                             <span className="meta-time">
                                                 <IconClock /> {formatDuration(focusTask.totalTime)}
                                             </span>
-                                        )}
+                                        </div>
                                     </div>
-                                </div>
 
-                                <div className="focus-card-actions">
-                                    {isFocusRunning ? (
-                                        <>
-                                            <button className="btn-secondary" onClick={togglePause}>
-                                                <IconPause /> {isPaused ? "Resume" : "Pause"}
-                                            </button>
-                                            <button className="btn-primary" onClick={completeRunningTask}>
-                                                <IconCheck /> Complete
-                                            </button>
-                                        </>
-                                    ) : (
+                                    <div className="focus-card-actions">
                                         <button className="btn-primary" onClick={() => startTimer(focusTask._id)}>
                                             <IconPlay /> Start Task
                                         </button>
-                                    )}
+                                    </div>
                                 </div>
-                            </div>
+                            )
                         ) : (
-                            <div className="empty-card">
+                            <div className="empty-card empty-card-icon">
+                                <div className="empty-card-icon-circle">
+                                    <IconInbox />
+                                </div>
                                 <h3>Nothing on your plate</h3>
                                 <p>Add a task when you know what you want to accomplish.</p>
                             </div>
@@ -455,24 +516,30 @@ const Tasks = () => {
                                             <IconClock /> {formatDuration(task.totalTime)}
                                         </div>
 
-                                        <div className="task-row-menu" ref={openMenuId === task._id ? menuRef : null}>
+                                        <div className="task-row-hover-actions">
                                             <button
-                                                className="icon-button"
-                                                onClick={() => setOpenMenuId(openMenuId === task._id ? null : task._id)}
-                                                aria-label="Task options"
+                                                className="task-row-start-button"
+                                                onClick={() => startTimer(task._id)}
                                             >
-                                                <IconKebab />
+                                                Start
                                             </button>
 
-                                            {openMenuId === task._id && (
-                                                <div className="dropdown-menu">
-                                                    {task._id !== runningTaskId && (
-                                                        <button onClick={() => startTimer(task._id)}>Start task</button>
-                                                    )}
-                                                    <button onClick={() => openEditModal(task)}>Edit task</button>
-                                                    <button className="danger" onClick={() => deleteTask(task._id)}>Delete</button>
-                                                </div>
-                                            )}
+                                            <div className="task-row-menu" ref={openMenuId === task._id ? menuRef : null}>
+                                                <button
+                                                    className="icon-button"
+                                                    onClick={() => setOpenMenuId(openMenuId === task._id ? null : task._id)}
+                                                    aria-label="Task options"
+                                                >
+                                                    <IconKebab />
+                                                </button>
+
+                                                {openMenuId === task._id && (
+                                                    <div className="dropdown-menu">
+                                                        <button onClick={() => openEditModal(task)}>Edit task</button>
+                                                        <button className="danger" onClick={() => deleteTask(task._id)}>Delete</button>
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
 
                                     </div>
@@ -507,12 +574,6 @@ const Tasks = () => {
                         </section>
                     )}
 
-                    {tasks.length === 0 && (
-                        <div className="empty-card">
-                            <h3>No tasks yet</h3>
-                            <p>Create your first task and start focusing.</p>
-                        </div>
-                    )}
                 </>
             )}
 
@@ -551,8 +612,8 @@ const Tasks = () => {
                                             required
                                         >
                                             <option value="" disabled>Select subject</option>
-                                            {existingSubjects.map((s) => (
-                                                <option key={s} value={s}>{s}</option>
+                                            {subjects.map((s) => (
+                                                <option key={s._id} value={s.name}>{s.name}</option>
                                             ))}
                                             <option value="__new__">+ New subject</option>
                                         </select>

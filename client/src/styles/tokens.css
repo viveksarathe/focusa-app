@@ -21,4 +21,10 @@
     --radius-md: 10px;
     --radius-lg: 14px;
     --radius-xl: 18px;
+
+    --heatmap-0: #F1F3F2;
+    --heatmap-1: #D9EBDD;
+    --heatmap-2: #A8D3B5;
+    --heatmap-3: #63B77A;
+    --heatmap-4: #105334;
 }

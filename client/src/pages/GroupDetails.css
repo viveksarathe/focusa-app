@@ -1,0 +1,304 @@
+@import "../styles/tokens.css";
+@import "../styles/components.css";
+
+.group-details-page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text-primary);
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 40px 64px;
+}
+
+.group-details-page * {
+    box-sizing: border-box;
+}
+
+/* ---------- Back link ---------- */
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+
+    margin-bottom: 24px;
+}
+
+.back-link:hover {
+    color: var(--text-primary);
+}
+
+/* ---------- Header ---------- */
+
+.group-details-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+}
+
+.group-details-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.group-details-title-row h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.group-role-badge.group-role-owner {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-color: transparent;
+}
+
+.group-details-description {
+    margin: 10px 0 0;
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.group-details-meta {
+    margin: 10px 0 0;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.studying-now {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--primary);
+    font-weight: 500;
+}
+
+.group-details-actions {
+    flex-shrink: 0;
+}
+
+.group-details-actions .btn-secondary.danger {
+    color: #B3261E;
+    border-color: #E8B4B0;
+}
+
+.group-details-actions .btn-secondary.danger:hover {
+    background: #FBEAE9;
+}
+
+.group-details-action-error {
+    margin: -8px 0 24px;
+    font-size: 13px;
+    color: #B3261E;
+}
+
+/* ---------- Members ---------- */
+
+.group-details-section {
+    margin-bottom: 32px;
+}
+
+.member-section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.member-section-title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.status-dot.status-offline {
+    background: var(--text-disabled);
+}
+
+.status-dot.status-active {
+    background: var(--primary);
+}
+
+.status-dot.status-paused {
+    background: #C68A1A;
+}
+
+.member-section-dot {
+    width: 10px;
+    height: 10px;
+}
+
+/* ---------- Member cards ---------- */
+
+.member-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+}
+
+.member-card {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 14px;
+
+    box-shadow: 0 1px 3px rgba(16, 24, 20, 0.05);
+}
+
+.member-card-active,
+.member-card-paused {
+    border-color: var(--primary);
+}
+
+.member-card-active::before,
+.member-card-paused::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--primary);
+}
+
+.member-card-paused::before {
+    background: #C68A1A;
+}
+
+.member-card-you-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 2px 7px;
+    border-radius: var(--radius-sm);
+}
+
+.member-card-avatar-wrap {
+    position: relative;
+    margin-bottom: 10px;
+}
+
+.member-card-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.member-card-status-dot {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    border: 2px solid var(--surface);
+}
+
+.member-card-name {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.member-card-subject {
+    margin: 2px 0 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.member-card-timer {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary);
+    margin-bottom: 2px;
+}
+
+.member-card-paused .member-card-timer {
+    color: #C68A1A;
+}
+
+.member-card-today {
+    margin: 0;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* ---------- Loading / error ---------- */
+
+.group-details-loading {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.error-card h3 {
+    color: #B3261E;
+}
+
+.error-card button {
+    margin-top: 12px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 640px) {
+    .group-details-page {
+        padding: 24px 20px 48px;
+    }
+
+    .group-details-header {
+        flex-direction: column;
+    }
+
+    .group-details-title-row h1 {
+        font-size: 26px;
+    }
+}

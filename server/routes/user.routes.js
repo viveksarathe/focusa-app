@@ -6,7 +6,7 @@ const authMiddleware = require('../middleware/auth.middleware')
 const {register_user,allUsers, login, getProfile} = require('../controllers/user.controllers')
 
 UserRoutes.post('/register',register_user )
-UserRoutes.get('/allUsers',allUsers)  
+UserRoutes.get('/allUsers',authMiddleware,allUsers)
 UserRoutes.post('/login',login)
 UserRoutes.get('/profile',authMiddleware,getProfile)
 
