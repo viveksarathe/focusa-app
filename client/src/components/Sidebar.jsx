@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { NavLink, useNavigate } from "react-router-dom"
 import "./Sidebar.css"
 
@@ -39,24 +39,16 @@ const IconGear = () => (
     </svg>
 )
 
-const IconUser = () => (
+const IconHelp = () => (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+        <circle cx="12" cy="12" r="10" />
+        <path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01" />
     </svg>
 )
 
-const IconMenu = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M4 6h16M4 12h16M4 18h16" />
-    </svg>
-)
-
-const IconLogout = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
-        <path d="M16 17l5-5-5-5" />
-        <path d="M21 12H9" />
+const IconChevronRight = () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M9 18l6-6-6-6" />
     </svg>
 )
 
@@ -69,56 +61,45 @@ const NAV_ITEMS = [
 
 const BOTTOM_ITEMS = [
     { to: "/settings", label: "Settings", icon: IconGear },
-    { to: "/profile", label: "Profile", icon: IconUser }
+    { to: "/help", label: "Help", icon: IconHelp }
 ]
 
 const Sidebar = () => {
-
     const navigate = useNavigate()
+    const [user, setUser] = useState(null)
 
-    const [collapsed, setCollapsed] = useState(() => {
-        return localStorage.getItem("sidebarCollapsed") === "true"
-    })
-
-    const toggleCollapsed = () => {
-        setCollapsed((prev) => {
-            const next = !prev
-            localStorage.setItem("sidebarCollapsed", String(next))
-            return next
-        })
-    }
-
-    const handleLogout = () => {
-        localStorage.removeItem("token")
-        navigate("/login")
-    }
+    useEffect(() => {
+        const loadProfile = async () => {
+            const token = localStorage.getItem("token")
+            if (!token) return
+            try {
+                const res = await fetch("http://localhost:3001/user/profile", {
+                    headers: { Authorization: `Bearer ${token}` }
+                })
+                if (res.ok) {
+                    const data = await res.json()
+                    setUser(data)
+                }
+            } catch (err) {
+                console.error("Error loading sidebar profile:", err)
+            }
+        }
+        loadProfile()
+    }, [])
 
     const navLinkClass = ({ isActive }) =>
         `sidebar-link ${isActive ? "sidebar-link-active" : ""}`
 
-    return (
-        <aside className={`sidebar ${collapsed ? "sidebar-collapsed" : ""}`}>
+    const displayName = user?.username || "You"
+    const displayLevel = user?.level ? `Level ${user.level}` : "Level 1"
 
+    return (
+        <aside className="sidebar">
             <div className="sidebar-top">
                 <div className="sidebar-brand">
-                    {collapsed ? (
-                        <span className="sidebar-mark">F</span>
-                    ) : (
-                        <div>
-                            <div className="sidebar-logo">Focusa</div>
-                            <div className="sidebar-tagline">Deep Work Tool</div>
-                        </div>
-                    )}
+                    <div className="sidebar-logo">Focusa</div>
+                    <div className="sidebar-tagline">Deep Work Tool</div>
                 </div>
-
-                <button
-                    className="sidebar-toggle"
-                    onClick={toggleCollapsed}
-                    title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                    aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                >
-                    <IconMenu />
-                </button>
             </div>
 
             <nav className="sidebar-nav">
@@ -127,40 +108,46 @@ const Sidebar = () => {
                         key={to}
                         to={to}
                         className={navLinkClass}
-                        title={collapsed ? label : undefined}
                     >
                         <span className="sidebar-link-icon"><Icon /></span>
-                        {!collapsed && <span className="sidebar-link-label">{label}</span>}
+                        <span className="sidebar-link-label">{label}</span>
                     </NavLink>
                 ))}
             </nav>
 
             <div className="sidebar-bottom">
-                <div className="sidebar-divider" />
-
                 {BOTTOM_ITEMS.map(({ to, label, icon: Icon }) => (
                     <NavLink
                         key={to}
                         to={to}
                         className={navLinkClass}
-                        title={collapsed ? label : undefined}
                     >
                         <span className="sidebar-link-icon"><Icon /></span>
-                        {!collapsed && <span className="sidebar-link-label">{label}</span>}
+                        <span className="sidebar-link-label">{label}</span>
                     </NavLink>
                 ))}
 
-                <button
-                    className="sidebar-logout"
-                    onClick={handleLogout}
-                    title="Log out"
-                    aria-label="Log out"
-                >
-                    <span className="sidebar-link-icon"><IconLogout /></span>
-                    {!collapsed && <span className="sidebar-link-label">Log out</span>}
-                </button>
+                <div className="sidebar-profile-card" onClick={() => navigate("/profile")}>
+                    {user?.avatar ? (
+                        <img
+                            src={user.avatar}
+                            alt={displayName}
+                            className="sidebar-avatar"
+                        />
+                    ) : (
+                        <div className="sidebar-avatar">
+                            {displayName.charAt(0).toUpperCase()}
+                        </div>
+                    )}
+                    <div className="sidebar-profile-info">
+                        <span className="sidebar-profile-name">{displayName}</span>
+                        <span className="sidebar-profile-level">{displayLevel}</span>
+                    </div>
+                    <span className="sidebar-profile-arrow">
+                        <IconChevronRight />
+                    </span>
+                </div>
             </div>
-
         </aside>
     )
 }

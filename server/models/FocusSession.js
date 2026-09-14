@@ -30,7 +30,7 @@ const FocusSessionSchema = new mongoose.Schema({
 
     status: {
         type: String,
-        enum: ['active', 'paused', 'completed'],
+        enum: ['active', 'paused', 'stopped', 'completed'],
         default: 'completed'
     },
 
@@ -41,8 +41,17 @@ const FocusSessionSchema = new mongoose.Schema({
     pausedDuration: {
         type: Number,
         default: 0
-    }
+    },
 
+    breakReason: {
+        type: String,
+        default: null
+    },
+
+    graceExpiresAt: {
+        type: Date,
+        default: null
+    }
 })
 
 const FocusSessionModel = mongoose.model('FocusSession', FocusSessionSchema)

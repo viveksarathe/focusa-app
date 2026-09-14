@@ -1,30 +1,36 @@
 :root {
-    --primary: #105334;
-    --primary-hover: #0C432A;
+    --primary: #0A4D33;
+    --primary-hover: #073B27;
     --primary-light: #EAF5EF;
-    --primary-subtle: #F3F8F5;
+    --primary-subtle: #F2F7F4;
+    --primary-border: #D1E4D9;
     --success: #1F9D49;
 
-    --background: #FCFCFC;
+    --background: #FAFBFA;
     --surface: #FFFFFF;
-    --surface-muted: #F7F8F7;
+    --surface-muted: #F5F7F6;
+    --surface-hover: #EEF2F0;
 
-    --border: #E3E7E4;
-    --border-strong: #CBD3CE;
+    --border: #E8EBE9;
+    --border-strong: #D3D9D5;
+    --border-subtle: #F0F2F1;
 
-    --text-primary: #171918;
-    --text-secondary: #505752;
-    --text-muted: #7A817C;
-    --text-disabled: #A6ACA8;
+    --text-primary: #121614;
+    --text-secondary: #525B56;
+    --text-muted: #7E8883;
+    --text-disabled: #A8B1AC;
 
     --radius-sm: 6px;
     --radius-md: 10px;
     --radius-lg: 14px;
-    --radius-xl: 18px;
+    --radius-xl: 16px;
+    --radius-pill: 9999px;
 
-    --heatmap-0: #F1F3F2;
-    --heatmap-1: #D9EBDD;
-    --heatmap-2: #A8D3B5;
-    --heatmap-3: #63B77A;
-    --heatmap-4: #105334;
+    --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "Geist Mono", monospace;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-card: 0 2px 8px -2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+    --shadow-dropdown: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
 }
+

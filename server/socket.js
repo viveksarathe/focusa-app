@@ -56,10 +56,14 @@ const emitFocusChanged = async (userId) => {
     if (!io) return
 
     try {
+        io.emit('focus-changed')
+        io.emit('focusChanged')
+
         const memberships = await GroupMembershipModel.find({ user: userId }).select('group')
 
         memberships.forEach(({ group }) => {
             io.to(`group:${group}`).emit('focus-changed')
+            io.to(`group:${group}`).emit('focusChanged')
         })
     } catch (err) {
         console.log(err)

@@ -9,13 +9,15 @@ const {
     joinGroup,
     leaveGroup,
     deleteGroup,
-    getMembers
+    getMembers,
+    getGlobalMembers
 } = require('../controllers/group.controllers')
 
 const authMiddleware = require('../middleware/auth.middleware')
 
 GroupRoutes.post('/create', authMiddleware, createGroup)
 GroupRoutes.get('/', authMiddleware, myGroups)
+GroupRoutes.get('/global/members', authMiddleware, getGlobalMembers)
 GroupRoutes.get('/:id', authMiddleware, getGroup)
 GroupRoutes.post('/:id/join', authMiddleware, joinGroup)
 GroupRoutes.post('/:id/leave', authMiddleware, leaveGroup)
