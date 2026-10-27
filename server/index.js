@@ -21,7 +21,7 @@ const server = http.createServer(app)
 initSocket(server)
 
 app.use(express.json())
-const port = 3001;
+const port = process.env.PORT || 3001;
 
 
 mongoose
@@ -33,8 +33,24 @@ mongoose
     console.log("DB Connection Fail", err);
 })
 
+const allowedOrigins = [
+    /^http:\/\/localhost:\d+$/,
+    ...(process.env.CLIENT_URL ? [process.env.CLIENT_URL] : [])
+]
+
 app.use(cors({
-    origin: /^http:\/\/localhost:\d+$/
+    origin: (origin, callback) => {
+        // Allow requests with no origin (mobile apps, curl, server-to-server)
+        if (!origin) return callback(null, true);
+        const isAllowed = allowedOrigins.some(allowed => 
+            allowed instanceof RegExp ? allowed.test(origin) : allowed === origin
+        );
+        if (isAllowed || process.env.NODE_ENV !== 'production') {
+            return callback(null, true);
+        }
+        callback(new Error('Not allowed by CORS'));
+    },
+    credentials: true
 }))
 app.get('/health',(req,res)=>{
     res.send("Server is Alive")
