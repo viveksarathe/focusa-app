@@ -1524,6 +1524,33 @@
     margin-bottom: -6px;
 }
 
+.modal-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: -6px;
+}
+
+.modal-label-row label {
+    margin-bottom: 0;
+}
+
+.btn-create-subject-link {
+    background: none;
+    border: none;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    transition: opacity 0.2s ease;
+}
+
+.btn-create-subject-link:hover {
+    text-decoration: underline;
+    opacity: 0.85;
+}
+
 .modal-form input,
 .modal-form select {
     padding: 10px 12px;
@@ -1632,5 +1659,97 @@
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+/* ==========================================================================
+   TODAY PAGE: STUDY ACTIVITY HEATMAP & HIGHLIGHTS
+   ========================================================================== */
+
+.today-activity-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.today-highlights-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.highlights-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.highlights-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+@media (max-width: 900px) {
+    .highlights-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    .highlights-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.highlight-stat-card {
+    background: #F8FAF9;
+    border: 1px solid #E4EBE6;
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.highlight-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.highlight-value {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.highlight-unit {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.highlight-subject {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 16px;
+    color: var(--primary);
+}
+
+.subject-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #1F9D49;
 }
 

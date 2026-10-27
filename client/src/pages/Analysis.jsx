@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react"
+import { useSearchParams } from "react-router-dom"
 import {
     ResponsiveContainer,
     BarChart,
@@ -8,6 +9,7 @@ import {
     CartesianGrid,
     Tooltip
 } from "recharts"
+import Heatmap from "../components/Heatmap"
 import "./Analysis.css"
 
 const API_BASE = "http://localhost:3001"
@@ -42,15 +44,6 @@ const formatChartDate = (dateStr, range) => {
         : `${MONTH_NAMES[Number(month) - 1]} ${Number(day)}`
 }
 
-const heatmapLevel = (seconds) => {
-    if (seconds <= 0) return 0
-    const minutes = seconds / 60
-    if (minutes < 30) return 1
-    if (minutes < 60) return 2
-    if (minutes < 120) return 3
-    return 4
-}
-
 // -- Custom chart tooltip -----------------------------------------------
 
 const ChartTooltip = ({ active, payload, range }) => {
@@ -69,11 +62,18 @@ const ChartTooltip = ({ active, payload, range }) => {
 // -- Component ------------------------------------------------------------
 
 const Analysis = () => {
+    const [searchParams] = useSearchParams()
 
     const [range, setRange] = useState("week")
     const [data, setData] = useState(null)
     const [loading, setLoading] = useState(true)
     const [loadError, setLoadError] = useState("")
+
+    // Yearly Heatmap Activity state
+    const [activityYear, setActivityYear] = useState(new Date().getFullYear())
+    const [activityData, setActivityData] = useState({})
+    const [availableYears, setAvailableYears] = useState([new Date().getFullYear()])
+    const [selectedDay, setSelectedDay] = useState(null)
 
     const load = useCallback(async (selectedRange) => {
         setLoading(true)
@@ -97,12 +97,52 @@ const Analysis = () => {
         }
     }, [])
 
+    const fetchActivity = useCallback(async (year) => {
+        try {
+            const res = await fetch(`${API_BASE}/analysis/activity?year=${year}`, {
+                headers: authHeaders()
+            })
+            const result = await res.json()
+            if (result.activity) {
+                setActivityData(result.activity)
+                if (result.availableYears) setAvailableYears(result.availableYears)
+            }
+        } catch (err) {
+            console.error("Error fetching activity:", err)
+        }
+    }, [])
+
     useEffect(() => {
         const run = async () => {
             await load(range)
         }
         run()
     }, [range, load])
+
+    useEffect(() => {
+        fetchActivity(activityYear)
+    }, [activityYear, fetchActivity])
+
+    useEffect(() => {
+        const dateParam = searchParams.get("date")
+        if (dateParam) {
+            const [y] = dateParam.split("-")
+            if (y) setActivityYear(Number(y))
+
+            if (activityData[dateParam]) {
+                setSelectedDay(activityData[dateParam])
+            } else {
+                setSelectedDay({
+                    date: dateParam,
+                    studyTime: 0,
+                    sessionCount: 0,
+                    breakTime: 0,
+                    tasksCompleted: 0,
+                    subjectBreakdown: []
+                })
+            }
+        }
+    }, [searchParams, activityData])
 
     const chartData = useMemo(() => {
         if (!data) return []
@@ -374,58 +414,81 @@ const Analysis = () => {
 
             {/* ACTIVITY HEATMAP */}
             <section className="analysis-section">
-                <h2 className="section-label">Activity</h2>
+                <Heatmap
+                    year={activityYear}
+                    availableYears={availableYears}
+                    onYearChange={(y) => setActivityYear(y)}
+                    activity={activityData}
+                    onDateClick={(cell) => setSelectedDay(cell)}
+                />
+            </section>
 
-                <div className="chart-card heatmap-card">
-                    <div className="heatmap-scroll">
-                        <div className="heatmap-months">
-                            {monthLabels.map(({ weekIndex, label }) => (
-                                <span
-                                    key={`${weekIndex}-${label}`}
-                                    className="heatmap-month-label"
-                                    style={{ gridColumnStart: weekIndex + 1 }}
-                                >
-                                    {label}
-                                </span>
-                            ))}
+            {/* DAY DETAILS MODAL */}
+            {selectedDay && (
+                <div className="modal-backdrop" onClick={() => setSelectedDay(null)}>
+                    <div className="day-details-modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="day-details-header">
+                            <div>
+                                <h2>
+                                    {new Date(selectedDay.date + "T00:00:00").toLocaleDateString(undefined, {
+                                        month: "long",
+                                        day: "numeric",
+                                        year: "numeric"
+                                    })}
+                                </h2>
+                                <p className="day-details-subtitle">Daily Study Breakdown</p>
+                            </div>
+                            <button className="icon-close-btn" onClick={() => setSelectedDay(null)} aria-label="Close">
+                                ✕
+                            </button>
                         </div>
 
-                        <div className="heatmap-body">
-                            <div className="heatmap-day-labels">
-                                {DAY_LABELS.map((label, i) => (
-                                    <span key={i}>{i % 2 === 1 ? label : ""}</span>
-                                ))}
+                        <div className="day-details-metrics-grid">
+                            <div className="day-metric-card">
+                                <span className="day-metric-label">Total focus</span>
+                                <strong className="day-metric-val">{formatDuration(selectedDay.studyTime)}</strong>
                             </div>
-
-                            <div className="heatmap-grid">
-                                {heatmapWeeks.map((week, weekIndex) => (
-                                    <div className="heatmap-column" key={weekIndex}>
-                                        {week.map((day, dayIndex) => (
-                                            day ? (
-                                                <div
-                                                    key={dayIndex}
-                                                    className={`heatmap-cell heatmap-level-${heatmapLevel(day.seconds)}`}
-                                                    title={`${day.date} · ${formatDuration(day.seconds)}`}
-                                                />
-                                            ) : (
-                                                <div key={dayIndex} className="heatmap-cell heatmap-cell-empty" />
-                                            )
-                                        ))}
-                                    </div>
-                                ))}
+                            <div className="day-metric-card">
+                                <span className="day-metric-label">Sessions</span>
+                                <strong className="day-metric-val">{selectedDay.sessionCount || 0}</strong>
+                            </div>
+                            <div className="day-metric-card">
+                                <span className="day-metric-label">Break time</span>
+                                <strong className="day-metric-val">{formatDuration(selectedDay.breakTime)}</strong>
+                            </div>
+                            <div className="day-metric-card">
+                                <span className="day-metric-label">Tasks completed</span>
+                                <strong className="day-metric-val">{selectedDay.tasksCompleted || 0}</strong>
                             </div>
                         </div>
-                    </div>
 
-                    <div className="heatmap-legend">
-                        <span>Less</span>
-                        {[0, 1, 2, 3, 4].map((level) => (
-                            <span key={level} className={`heatmap-cell heatmap-level-${level}`} />
-                        ))}
-                        <span>More</span>
+                        <div className="day-subject-breakdown-section">
+                            <h4>Subject breakdown</h4>
+                            {selectedDay.subjectBreakdown && selectedDay.subjectBreakdown.length > 0 ? (
+                                <div className="day-subject-list">
+                                    {selectedDay.subjectBreakdown.map((sb) => (
+                                        <div key={sb.subject} className="day-subject-item">
+                                            <div className="day-subject-name">
+                                                <span className="subject-dot" />
+                                                {sb.subject}
+                                            </div>
+                                            <div className="day-subject-time">{formatDuration(sb.seconds)}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="no-subject-text">No subject sessions recorded for this day.</p>
+                            )}
+                        </div>
+
+                        <div className="modal-footer">
+                            <button className="btn-secondary full-width" onClick={() => setSelectedDay(null)}>
+                                Close
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </section>
+            )}
 
         </div>
     )

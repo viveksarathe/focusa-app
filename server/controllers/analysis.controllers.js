@@ -179,4 +179,191 @@ const getSummary = async (req, res) => {
     }
 }
 
-module.exports = { getSummary }
+const getActivity = async (req, res) => {
+    try {
+        const requestedYear = req.query.year ? parseInt(req.query.year, 10) : new Date().getFullYear()
+
+        const sessions = await FocusSessionModel
+            .find({ userId: req.userId, status: { $in: ['completed', 'active', 'paused', 'stopped'] } })
+            .populate({
+                path: 'taskId',
+                select: 'title subjectId',
+                populate: { path: 'subjectId', select: 'name' }
+            })
+            .sort({ startedAt: 1 })
+
+        const completedTasks = await TaskModel
+            .find({ userId: req.userId, completed: true })
+            .select('completedAt title')
+
+        const yearsSet = new Set([new Date().getFullYear()])
+        sessions.forEach((s) => {
+            if (s.startedAt) yearsSet.add(new Date(s.startedAt).getFullYear())
+            if (s.endedAt) yearsSet.add(new Date(s.endedAt).getFullYear())
+        })
+        const availableYears = Array.from(yearsSet).sort((a, b) => b - a)
+
+        const activityMap = {}
+
+        for (const session of sessions) {
+            const dateObj = session.endedAt || session.startedAt || new Date()
+            const sessionYear = dateObj.getFullYear()
+
+            let duration = session.duration || 0
+            const breakDuration = session.pausedDuration || 0
+
+            if (session.status === 'active' || session.status === 'paused') {
+                const now = new Date()
+                let elapsed = (now - session.startedAt) / 1000 - (session.pausedDuration || 0)
+                if (session.status === 'paused' && session.pausedAt) {
+                    elapsed -= (now - session.pausedAt) / 1000
+                }
+                duration = Math.max(0, Math.round(elapsed))
+            }
+
+            if (sessionYear === requestedYear) {
+                const dateKey = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`
+
+                if (!activityMap[dateKey]) {
+                    activityMap[dateKey] = {
+                        date: dateKey,
+                        studyTime: 0,
+                        sessionCount: 0,
+                        breakTime: 0,
+                        tasksCompleted: 0,
+                        subjectBreakdownMap: {}
+                    }
+                }
+
+                const dayEntry = activityMap[dateKey]
+                dayEntry.studyTime += duration
+                dayEntry.sessionCount += 1
+                dayEntry.breakTime += Math.round(breakDuration)
+
+                const subjectName = session.taskId?.subjectId?.name || 'General Study'
+                dayEntry.subjectBreakdownMap[subjectName] = (dayEntry.subjectBreakdownMap[subjectName] || 0) + duration
+            }
+        }
+
+        for (const task of completedTasks) {
+            if (task.completedAt) {
+                const taskDate = new Date(task.completedAt)
+                if (taskDate.getFullYear() === requestedYear) {
+                    const dateKey = `${taskDate.getFullYear()}-${String(taskDate.getMonth() + 1).padStart(2, '0')}-${String(taskDate.getDate()).padStart(2, '0')}`
+                    if (!activityMap[dateKey]) {
+                        activityMap[dateKey] = {
+                            date: dateKey,
+                            studyTime: 0,
+                            sessionCount: 0,
+                            breakTime: 0,
+                            tasksCompleted: 0,
+                            subjectBreakdownMap: {}
+                        }
+                    }
+                    activityMap[dateKey].tasksCompleted += 1
+                }
+            }
+        }
+
+        const activity = {}
+        Object.keys(activityMap).forEach((dKey) => {
+            const entry = activityMap[dKey]
+            const subjectBreakdown = Object.entries(entry.subjectBreakdownMap)
+                .map(([subject, seconds]) => ({ subject, seconds }))
+                .sort((a, b) => b.seconds - a.seconds)
+
+            activity[dKey] = {
+                date: entry.date,
+                studyTime: entry.studyTime,
+                sessionCount: entry.sessionCount,
+                breakTime: entry.breakTime,
+                tasksCompleted: entry.tasksCompleted,
+                subjectBreakdown,
+                topSubject: subjectBreakdown.length > 0 ? subjectBreakdown[0].subject : null
+            }
+        })
+
+        res.status(200).send({
+            message: 'OK',
+            year: requestedYear,
+            availableYears,
+            activity
+        })
+    } catch (err) {
+        console.log(err)
+        res.status(500).send({ message: 'Internal server error' })
+    }
+}
+
+const getHighlights = async (req, res) => {
+    try {
+        const now = new Date()
+        const currentYear = now.getFullYear()
+        const currentMonth = now.getMonth()
+
+        const sessions = await FocusSessionModel
+            .find({ userId: req.userId, status: 'completed' })
+            .populate({
+                path: 'taskId',
+                select: 'subjectId',
+                populate: { path: 'subjectId', select: 'name' }
+            })
+            .sort({ endedAt: 1 })
+
+        let studyThisMonth = 0
+        let totalDurationAllTime = 0
+        const dailyTotals = new Map()
+        const subjectTotals = new Map()
+
+        for (const session of sessions) {
+            const duration = session.duration || 0
+            totalDurationAllTime += duration
+
+            const ended = new Date(session.endedAt)
+            if (ended.getFullYear() === currentYear && ended.getMonth() === currentMonth) {
+                studyThisMonth += duration
+            }
+
+            const dateKey = `${ended.getFullYear()}-${String(ended.getMonth() + 1).padStart(2, '0')}-${String(ended.getDate()).padStart(2, '0')}`
+            dailyTotals.set(dateKey, (dailyTotals.get(dateKey) || 0) + duration)
+
+            const subject = session.taskId?.subjectId?.name || 'General Study'
+            subjectTotals.set(subject, (subjectTotals.get(subject) || 0) + duration)
+        }
+
+        let streak = 0
+        const todayStart = new Date(now)
+        todayStart.setHours(0, 0, 0, 0)
+        const cursor = new Date(todayStart)
+
+        const formatDateKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+        if (!dailyTotals.has(formatDateKey(cursor))) {
+            cursor.setDate(cursor.getDate() - 1)
+        }
+        while (dailyTotals.has(formatDateKey(cursor))) {
+            streak += 1
+            cursor.setDate(cursor.getDate() - 1)
+        }
+
+        const averageSession = sessions.length > 0 ? Math.round(totalDurationAllTime / sessions.length) : 0
+
+        const sortedSubjects = [...subjectTotals.entries()].sort((a, b) => b[1] - a[1])
+        const topSubject = sortedSubjects.length > 0 ? { name: sortedSubjects[0][0], seconds: sortedSubjects[0][1] } : null
+
+        res.status(200).send({
+            message: 'OK',
+            highlights: {
+                studyThisMonth,
+                currentStreak: streak,
+                averageSession,
+                topSubject
+            }
+        })
+    } catch (err) {
+        console.log(err)
+        res.status(500).send({ message: 'Internal server error' })
+    }
+}
+
+module.exports = { getSummary, getActivity, getHighlights }

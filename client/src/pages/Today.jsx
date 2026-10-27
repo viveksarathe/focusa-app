@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { getSocket } from "../lib/socket"
+import Heatmap from "../components/Heatmap"
 import "./Today.css"
 
 const formatHMS = (totalSeconds = 0) => {
@@ -49,6 +50,12 @@ const Today = () => {
     const [groups, setGroups] = useState([])
     const [summary, setSummary] = useState(null)
 
+    // Heatmap & Highlights state
+    const [activityYear, setActivityYear] = useState(new Date().getFullYear())
+    const [activityData, setActivityData] = useState({})
+    const [availableYears, setAvailableYears] = useState([new Date().getFullYear()])
+    const [highlights, setHighlights] = useState(null)
+
     // Focusing state group navigation
     const [selectedGroupId, setSelectedGroupId] = useState("default")
     const [groupMembers, setGroupMembers] = useState([])
@@ -57,7 +64,6 @@ const Today = () => {
     // Modals
     const [showAddTask, setShowAddTask] = useState(false)
     const [showAddSubject, setShowAddSubject] = useState(false)
-    const [showGoalModal, setShowGoalModal] = useState(false)
     const [newTaskTitle, setNewTaskTitle] = useState("")
     const [newTaskSubject, setNewTaskSubject] = useState("")
     const [newTaskPriority, setNewTaskPriority] = useState("MEDIUM")
@@ -199,6 +205,35 @@ const Today = () => {
     // INITIAL LOAD & SOCKET SYNC
     // --------------------------------------------------
 
+    const fetchActivity = async (year) => {
+        try {
+            const res = await fetch(`http://localhost:3001/analysis/activity?year=${year}`, {
+                headers: { Authorization: `Bearer ${token}` }
+            })
+            const data = await res.json()
+            if (data.activity) {
+                setActivityData(data.activity)
+                if (data.availableYears) setAvailableYears(data.availableYears)
+            }
+        } catch (err) {
+            console.error("Error fetching activity:", err)
+        }
+    }
+
+    const fetchHighlights = async () => {
+        try {
+            const res = await fetch("http://localhost:3001/analysis/highlights", {
+                headers: { Authorization: `Bearer ${token}` }
+            })
+            const data = await res.json()
+            if (data.highlights) {
+                setHighlights(data.highlights)
+            }
+        } catch (err) {
+            console.error("Error fetching highlights:", err)
+        }
+    }
+
     useEffect(() => {
         fetchUserProfile()
         fetchActiveSession()
@@ -206,7 +241,12 @@ const Today = () => {
         fetchSubjects()
         fetchSummary()
         fetchGroups()
+        fetchHighlights()
     }, [])
+
+    useEffect(() => {
+        fetchActivity(activityYear)
+    }, [activityYear])
 
     useEffect(() => {
         const handleFocusChanged = () => {
@@ -706,14 +746,6 @@ const Today = () => {
                                     </svg>
                                     Start Focusing
                                 </button>
-
-                                <button className="btn-set-goal" onClick={() => setShowGoalModal(true)}>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <circle cx="12" cy="12" r="10" />
-                                        <polyline points="12 6 12 12 16 14" />
-                                    </svg>
-                                    Set Goal
-                                </button>
                             </div>
                         </div>
 
@@ -1018,6 +1050,53 @@ const Today = () => {
                 </section>
             )}
 
+            {/* ----------------- STUDY ACTIVITY HEATMAP & HIGHLIGHTS ----------------- */}
+            <section className="today-activity-section">
+                <Heatmap
+                    year={activityYear}
+                    availableYears={availableYears}
+                    onYearChange={(y) => setActivityYear(y)}
+                    activity={activityData}
+                    onDateClick={(cell) => cell?.date && navigate(`/analysis?date=${cell.date}`)}
+                    isCompact={true}
+                />
+
+                {/* YOUR HIGHLIGHTS CARDS */}
+                <div className="today-highlights-card">
+                    <h3 className="highlights-title">Your Highlights</h3>
+                    <div className="highlights-grid">
+                        <div className="highlight-stat-card">
+                            <span className="highlight-label">Study this month</span>
+                            <strong className="highlight-value">
+                                {highlights?.studyThisMonth ? formatHMS(highlights.studyThisMonth) : "00:00:00"}
+                            </strong>
+                        </div>
+
+                        <div className="highlight-stat-card">
+                            <span className="highlight-label">Current streak</span>
+                            <strong className="highlight-value">
+                                {highlights?.currentStreak || 0} <span className="highlight-unit">{highlights?.currentStreak === 1 ? "day" : "days"}</span>
+                            </strong>
+                        </div>
+
+                        <div className="highlight-stat-card">
+                            <span className="highlight-label">Average session</span>
+                            <strong className="highlight-value">
+                                {highlights?.averageSession ? formatHMS(highlights.averageSession) : "00:00:00"}
+                            </strong>
+                        </div>
+
+                        <div className="highlight-stat-card">
+                            <span className="highlight-label">Top subject</span>
+                            <strong className="highlight-value highlight-subject">
+                                <span className="subject-dot" />
+                                {highlights?.topSubject?.name || "None yet"}
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             {/* ----------------- 5-MINUTE GRACE WINDOW & BREAK MODAL ----------------- */}
             {showBreakModal && (
                 <div className="modal-backdrop">
@@ -1085,14 +1164,33 @@ const Today = () => {
                                 required
                             />
 
-                            <label>Subject</label>
-                            <input
-                                type="text"
-                                placeholder="e.g. DSA, Machine Learning"
+                            <div className="modal-label-row">
+                                <label>Subject</label>
+                                <button
+                                    type="button"
+                                    className="btn-create-subject-link"
+                                    onClick={() => {
+                                        setShowAddTask(false)
+                                        setShowAddSubject(true)
+                                    }}
+                                >
+                                    + Add New Subject
+                                </button>
+                            </div>
+                            <select
                                 value={newTaskSubject}
                                 onChange={(e) => setNewTaskSubject(e.target.value)}
                                 required
-                            />
+                            >
+                                <option value="" disabled>
+                                    {subjects.length > 0 ? "-- Select a Subject --" : "No subjects available. Create one first!"}
+                                </option>
+                                {subjects.map((sub) => (
+                                    <option key={sub._id || sub.name} value={sub.name}>
+                                        {sub.name}
+                                    </option>
+                                ))}
+                            </select>
 
                             <label>Priority</label>
                             <select value={newTaskPriority} onChange={(e) => setNewTaskPriority(e.target.value)}>
@@ -1142,29 +1240,6 @@ const Today = () => {
                 </div>
             )}
 
-            {/* ----------------- SET GOAL MODAL ----------------- */}
-            {showGoalModal && (
-                <div className="modal-backdrop" onClick={() => setShowGoalModal(false)}>
-                    <div className="action-modal" onClick={(e) => e.stopPropagation()}>
-                        <h3>Set Daily Focus Goal</h3>
-                        <p className="modal-hint">How many hours of deep work do you want to accomplish today?</p>
-                        <div className="goal-options-grid">
-                            {[2, 3, 4, 6].map((hours) => (
-                                <button
-                                    key={hours}
-                                    className="goal-option-btn"
-                                    onClick={() => setShowGoalModal(false)}
-                                >
-                                    {hours} Hours
-                                </button>
-                            ))}
-                        </div>
-                        <button className="btn-cancel full-width" onClick={() => setShowGoalModal(false)}>
-                            Close
-                        </button>
-                    </div>
-                </div>
-            )}
         </div>
     )
 }

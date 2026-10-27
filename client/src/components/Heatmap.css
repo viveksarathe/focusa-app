@@ -1,0 +1,253 @@
+@import "../styles/tokens.css";
+
+.heatmap-container {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+}
+
+.heatmap-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.heatmap-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.heatmap-select {
+    background: #F4F6F5;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 5px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    outline: none;
+    transition: border-color 150ms ease;
+}
+
+.heatmap-select:hover {
+    border-color: var(--primary);
+}
+
+.heatmap-grid-scroll {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-bottom: 8px;
+}
+
+.heatmap-month-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.heatmap-day-spacer {
+    width: 32px;
+    flex-shrink: 0;
+}
+
+.heatmap-month-labels {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 14px;
+    gap: 3px;
+}
+
+.heatmap-month-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.heatmap-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.heatmap-weekday-labels {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 24px;
+    flex-shrink: 0;
+}
+
+.heatmap-weekday-name {
+    height: 13px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    line-height: 13px;
+}
+
+.heatmap-columns {
+    display: flex;
+    gap: 3px;
+}
+
+.heatmap-week-column {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.heatmap-cell {
+    width: 13px;
+    height: 13px;
+    border-radius: 2.5px;
+    background: #EBEDF0;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.heatmap-cell:hover {
+    transform: scale(1.2);
+    z-index: 5;
+}
+
+.cell-empty {
+    background: transparent;
+    cursor: default;
+}
+
+.cell-future {
+    opacity: 0.35;
+    cursor: default;
+    background: #F0F2F1;
+}
+
+.cell-future:hover {
+    transform: none;
+}
+
+/* Restrained Green Intensity Levels */
+.level-0 {
+    background: #EBEDF0;
+}
+
+.level-1 {
+    background: #D6E8DB;
+}
+
+.level-2 {
+    background: #8EC69E;
+}
+
+.level-3 {
+    background: #3C9C5B;
+}
+
+.level-4 {
+    background: #105334;
+}
+
+/* Today Cell Accent Border */
+.cell-today {
+    outline: 2px solid #105334;
+    outline-offset: -1px;
+    box-shadow: 0 0 0 2px rgba(16, 83, 52, 0.25);
+}
+
+.heatmap-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+}
+
+.heatmap-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.heatmap-legend {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.legend-text {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.legend-cell {
+    cursor: default;
+}
+
+.legend-cell:hover {
+    transform: none;
+}
+
+/* FLOATING HOVER TOOLTIP */
+.heatmap-tooltip {
+    position: fixed;
+    transform: translate(-50%, -100%);
+    background: #171918;
+    color: #FFFFFF;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    white-space: nowrap;
+}
+
+.tooltip-date {
+    font-weight: 700;
+    font-size: 12px;
+    color: #FFFFFF;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    padding-bottom: 3px;
+    margin-bottom: 2px;
+}
+
+.tooltip-main-metric {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tooltip-label {
+    color: #A3A3A3;
+    font-size: 11px;
+}
+
+.tooltip-val {
+    font-weight: 700;
+    color: #4ADE80;
+}
+
+.tooltip-sub-metric {
+    font-size: 11px;
+    color: #D4D4D4;
+}
+
+.tooltip-sub-metric.top-sub {
+    color: #FACC15;
+}
