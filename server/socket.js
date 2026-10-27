@@ -5,22 +5,10 @@ const GroupMembershipModel = require('./models/GroupMembership')
 let io = null
 
 const initSocket = (httpServer) => {
-    const allowedOrigins = [
-        /^http:\/\/localhost:\d+$/,
-        ...(process.env.CLIENT_URL ? [process.env.CLIENT_URL] : [])
-    ]
-
     io = new Server(httpServer, {
         cors: {
             origin: (origin, callback) => {
-                if (!origin) return callback(null, true);
-                const isAllowed = allowedOrigins.some(allowed => 
-                    allowed instanceof RegExp ? allowed.test(origin) : allowed === origin
-                );
-                if (isAllowed || process.env.NODE_ENV !== 'production') {
-                    return callback(null, true);
-                }
-                callback(new Error('Not allowed by CORS'));
+                callback(null, true);
             },
             credentials: true
         }
