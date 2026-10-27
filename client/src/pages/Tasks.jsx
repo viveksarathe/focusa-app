@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react"
 import "./Tasks.css"
-
-const API_BASE = "http://localhost:3001"
+import { API_BASE } from "../lib/config"
 
 const PRIORITY_ORDER = { HIGH: 0, MEDIUM: 1, LOW: 2 }
 

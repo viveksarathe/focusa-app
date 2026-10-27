@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { getSocket } from "../lib/socket"
+import { API_BASE } from "../lib/config"
 import Heatmap from "../components/Heatmap"
 import "./Today.css"
 
@@ -78,7 +79,7 @@ const Today = () => {
 
     const fetchUserProfile = async () => {
         try {
-            const res = await fetch("http://localhost:3001/user/profile", {
+            const res = await fetch(`${API_BASE}/user/profile`, {
                 headers: { Authorization: `Bearer ${token}` }
             })
             if (res.ok) {
@@ -92,7 +93,7 @@ const Today = () => {
 
     const fetchActiveSession = async () => {
         try {
-            const res = await fetch("http://localhost:3001/session/active", {
+            const res = await fetch(`${API_BASE}/session/active`, {
                 headers: { Authorization: `Bearer ${token}` }
             })
             const data = await res.json()
@@ -116,7 +117,7 @@ const Today = () => {
 
     const fetchTasks = async () => {
         try {
-            const res = await fetch("http://localhost:3001/task", {
+            const res = await fetch(`${API_BASE}/task`, {
                 headers: { Authorization: `Bearer ${token}` }
             })
             const data = await res.json()
@@ -128,7 +129,7 @@ const Today = () => {
 
     const fetchSubjects = async () => {
         try {
-            const res = await fetch("http://localhost:3001/subject", {
+            const res = await fetch(`${API_BASE}/subject`, {
                 headers: { Authorization: `Bearer ${token}` }
             })
             const data = await res.json()
@@ -140,7 +141,7 @@ const Today = () => {
 
     const fetchSummary = async () => {
         try {
-            const res = await fetch("http://localhost:3001/analysis/summary?range=week", {
+            const res = await fetch(`${API_BASE}/analysis/summary?range=week`, {
                 headers: { Authorization: `Bearer ${token}` }
             })
             const data = await res.json()
@@ -152,7 +153,7 @@ const Today = () => {
 
     const fetchGroups = async () => {
         try {
-            const res = await fetch("http://localhost:3001/group", {
+            const res = await fetch(`${API_BASE}/group`, {
                 headers: { Authorization: `Bearer ${token}` }
             })
             const data = await res.json()
@@ -173,9 +174,9 @@ const Today = () => {
         try {
             let endpoint = ""
             if (targetGroupId === "global" || !targetGroupId || targetGroupId === "default") {
-                endpoint = "http://localhost:3001/group/global/members"
+                endpoint = `${API_BASE}/group/global/members`
             } else {
-                endpoint = `http://localhost:3001/group/${targetGroupId}/members`
+                endpoint = `${API_BASE}/group/${targetGroupId}/members`
             }
 
             const res = await fetch(endpoint, {
@@ -207,7 +208,7 @@ const Today = () => {
 
     const fetchActivity = async (year) => {
         try {
-            const res = await fetch(`http://localhost:3001/analysis/activity?year=${year}`, {
+            const res = await fetch(`${API_BASE}/analysis/activity?year=${year}`, {
                 headers: { Authorization: `Bearer ${token}` }
             })
             const data = await res.json()
@@ -222,7 +223,7 @@ const Today = () => {
 
     const fetchHighlights = async () => {
         try {
-            const res = await fetch("http://localhost:3001/analysis/highlights", {
+            const res = await fetch(`${API_BASE}/analysis/highlights`, {
                 headers: { Authorization: `Bearer ${token}` }
             })
             const data = await res.json()
@@ -346,7 +347,7 @@ const Today = () => {
 
     const handleStartTask = async (taskId) => {
         try {
-            const res = await fetch("http://localhost:3001/session/start", {
+            const res = await fetch(`${API_BASE}/session/start`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -368,7 +369,7 @@ const Today = () => {
         if (!activeSession) return
         const nextAction = activeSession.status === "active" ? "pause" : "resume"
         try {
-            const res = await fetch(`http://localhost:3001/session/${activeSession._id}/${nextAction}`, {
+            const res = await fetch(`${API_BASE}/session/${activeSession._id}/${nextAction}`, {
                 method: "POST",
                 headers: { Authorization: `Bearer ${token}` }
             })
@@ -387,7 +388,7 @@ const Today = () => {
     const handleStopClick = async () => {
         if (!activeSession) return
         try {
-            const res = await fetch(`http://localhost:3001/session/${activeSession._id}/stop`, {
+            const res = await fetch(`${API_BASE}/session/${activeSession._id}/stop`, {
                 method: "POST",
                 headers: { Authorization: `Bearer ${token}` }
             })
@@ -410,7 +411,7 @@ const Today = () => {
         if (!activeSession) return
         const reason = customBreakReason.trim() || selectedBreakReason || "Break"
         try {
-            const res = await fetch(`http://localhost:3001/session/${activeSession._id}/resume-break`, {
+            const res = await fetch(`${API_BASE}/session/${activeSession._id}/resume-break`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -432,7 +433,7 @@ const Today = () => {
     const handleEndSessionPermanently = async () => {
         if (!activeSession) return
         try {
-            await fetch(`http://localhost:3001/session/${activeSession._id}/end`, {
+            await fetch(`${API_BASE}/session/${activeSession._id}/end`, {
                 method: "POST",
                 headers: { Authorization: `Bearer ${token}` }
             })
@@ -447,7 +448,7 @@ const Today = () => {
 
     const handleToggleTaskComplete = async (task) => {
         try {
-            await fetch(`http://localhost:3001/task/${task._id}`, {
+            await fetch(`${API_BASE}/task/${task._id}`, {
                 method: "PATCH",
                 headers: {
                     "Content-Type": "application/json",
@@ -467,7 +468,7 @@ const Today = () => {
         if (!newTaskTitle.trim() || !newTaskSubject.trim()) return
 
         try {
-            await fetch("http://localhost:3001/task/create", {
+            await fetch(`${API_BASE}/task/create`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -494,7 +495,7 @@ const Today = () => {
         if (!newSubjectName.trim()) return
 
         try {
-            await fetch("http://localhost:3001/subject/create", {
+            await fetch(`${API_BASE}/subject/create`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

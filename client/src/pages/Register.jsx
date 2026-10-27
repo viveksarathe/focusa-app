@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { API_BASE } from '../lib/config'
 import './auth.css'
 
 const Register = () => {
@@ -54,7 +55,7 @@ const Register = () => {
         setIsSubmitting(true)
 
         try {
-            const response = await fetch('http://localhost:3001/user/register', {
+            const response = await fetch(`${API_BASE}/user/register`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -75,7 +76,7 @@ const Register = () => {
             }
 
             // Auto-login right after registering so the user lands signed in.
-            const loginResponse = await fetch('http://localhost:3001/user/login', {
+            const loginResponse = await fetch(`${API_BASE}/user/login`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import { NavLink, useNavigate } from "react-router-dom"
+import { API_BASE } from "../lib/config"
 import "./Sidebar.css"
 
 const IconCalendar = () => (
@@ -73,7 +74,7 @@ const Sidebar = () => {
             const token = localStorage.getItem("token")
             if (!token) return
             try {
-                const res = await fetch("http://localhost:3001/user/profile", {
+                const res = await fetch(`${API_BASE}/user/profile`, {
                     headers: { Authorization: `Bearer ${token}` }
                 })
                 if (res.ok) {

@@ -1,6 +1,7 @@
 import { io } from "socket.io-client"
+import { API_BASE } from "./config"
 
-const SOCKET_URL = "http://localhost:3001"
+const SOCKET_URL = API_BASE
 
 let socket = null
 

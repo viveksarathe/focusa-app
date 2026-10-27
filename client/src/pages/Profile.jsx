@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
+import { API_BASE } from "../lib/config"
 import "./Placeholder.css"
 import "./Profile.css"
-
-const API_BASE = "http://localhost:3001"
 
 const Profile = () => {
 

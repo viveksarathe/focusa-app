@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { API_BASE } from '../lib/config'
 import './auth.css'
 
 const Login = () => {
@@ -37,7 +38,7 @@ const Login = () => {
         setIsSubmitting(true)
 
         try {
-            const response = await fetch('http://localhost:3001/user/login', {
+            const response = await fetch(`${API_BASE}/user/login`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

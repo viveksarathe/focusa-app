@@ -10,9 +10,8 @@ import {
     Tooltip
 } from "recharts"
 import Heatmap from "../components/Heatmap"
+import { API_BASE } from "../lib/config"
 import "./Analysis.css"
-
-const API_BASE = "http://localhost:3001"
 
 const authHeaders = () => ({
     Authorization: `Bearer ${localStorage.getItem("token")}`

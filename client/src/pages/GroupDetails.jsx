@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from "react"
 import { useParams, useNavigate, Link } from "react-router-dom"
 import { getSocket } from "../lib/socket"
+import { API_BASE } from "../lib/config"
 import "./GroupDetails.css"
-
-const API_BASE = "http://localhost:3001"
 
 const authHeaders = () => ({
     Authorization: `Bearer ${localStorage.getItem("token")}`

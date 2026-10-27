@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef } from "react"
 import { useNavigate } from "react-router-dom"
+import { API_BASE } from "../lib/config"
 import "./Groups.css"
-
-const API_BASE = "http://localhost:3001"
 
 const authHeaders = (json = false) => {
     const token = localStorage.getItem("token")
