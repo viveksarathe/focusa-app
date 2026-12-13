@@ -2,6 +2,8 @@
 
 A modern full-stack productivity web application designed for focused study sessions, task management, real-time study groups, and deep focus analytics.
 
+[Run locally](#-getting-started) · [API overview](#-api-overview)
+
 ---
 
 ## ✨ Features
